@@ -47,6 +47,21 @@ class MainActivity : Activity() {
                 )
             }
         }
+        val devBtn = Button(this).apply {
+            text = "Aktifkan mode jendela mengambang"
+            setOnClickListener {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Aktifkan 'Enable freeform windows' dan 'Force activities to be resizable', lalu restart HP",
+                    Toast.LENGTH_LONG
+                ).show()
+                try {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+                } catch (e: Exception) {
+                    startActivity(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS))
+                }
+            }
+        }
         val startBtn = Button(this).apply {
             text = "2. Mulai bubble"
             setOnClickListener { startBubble() }
@@ -68,7 +83,7 @@ class MainActivity : Activity() {
             setPadding(0, pad, 0, 0)
         }
 
-        listOf(title, status, permBtn, startBtn, stopBtn, note).forEach { root.addView(it) }
+        listOf(title, status, permBtn, devBtn, startBtn, stopBtn, note).forEach { root.addView(it) }
         setContentView(root)
 
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -80,11 +95,17 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        status.text = if (Settings.canDrawOverlays(this)) {
+        val overlay = if (Settings.canDrawOverlays(this)) {
             "Izin overlay: AKTIF"
         } else {
             "Izin overlay: belum diberikan"
         }
+        val freeform = if (packageManager.hasSystemFeature(PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT)) {
+            "Jendela mengambang: DIDUKUNG"
+        } else {
+            "Jendela mengambang: belum aktif (lihat tombol di bawah)"
+        }
+        status.text = "$overlay\n$freeform"
     }
 
     private fun startBubble() {
