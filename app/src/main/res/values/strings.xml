@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Floating Launcher</string>
+    <string name="notif_channel">Floating Launcher</string>
+    <string name="notif_title">Floating Launcher aktif</string>
+    <string name="notif_text">Ketuk bubble untuk membuka daftar aplikasi</string>
+    <string name="notif_stop">Matikan</string>
+    <string name="search_hint">Cari aplikasi…</string>
+</resources>
