@@ -1,5 +1,6 @@
 package com.example.floatinglauncher
 
+import android.app.ActivityOptions
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -9,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -222,9 +224,24 @@ class FloatingService : Service() {
 
     private fun launch(item: AppItem) {
         val intent = packageManager.getLaunchIntentForPackage(item.pkg) ?: return
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
         hidePanel()
-        startActivity(intent)
+
+        // Buka sebagai jendela mengambang (freeform) di atas aplikasi sebelumnya.
+        // Jika HP tidak mendukung, Android otomatis membukanya layar penuh seperti biasa.
+        // Jika aplikasi dikunci app-lock, layar PIN/sidik jarinya tetap muncul seperti biasa.
+        val dm = resources.displayMetrics
+        val w = (dm.widthPixels * 0.85f).toInt()
+        val h = (dm.heightPixels * 0.6f).toInt()
+        val left = (dm.widthPixels - w) / 2
+        val top = (dm.heightPixels - h) / 4
+        val options = ActivityOptions.makeBasic()
+            .setLaunchBounds(Rect(left, top, left + w, top + h))
+        try {
+            startActivity(intent, options.toBundle())
+        } catch (e: Exception) {
+            startActivity(intent)
+        }
     }
 
     // ---------- Data aplikasi ----------
